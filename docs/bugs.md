@@ -1,0 +1,1 @@
+1. Not Responsive for phone devices. keep bottom navigation bar in phone view not side bar
