@@ -51,10 +51,18 @@ export default function TicketForm({ ticket, projectId, members = [], onSubmit, 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
+
+    const trimmedTitle = form.title.trim()
+    if (!trimmedTitle) {
+      setError('Title cannot be empty')
+      return
+    }
+
     setLoading(true)
     try {
       const payload = {
         ...form,
+        title: trimmedTitle,
         assigned_to: form.assigned_to || null,
         ...(projectId ? { project_id: projectId } : {}),
       }
