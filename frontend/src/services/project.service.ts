@@ -2,12 +2,24 @@ import api from './api'
 import { Project, ProjectMember } from '../types'
 import { Invitation } from '../types'
 
+export interface ProjectStats {
+  project_id: string
+  total_tickets: number
+  todo: number
+  in_progress: number
+  in_review: number
+  done: number
+}
+
 export const projectService = {
   list: () =>
     api.get<{ success: boolean; data: Project[] }>('/projects'),
 
   get: (id: string) =>
     api.get<{ success: boolean; data: Project }>(`/projects/${id}`),
+
+  stats: (id: string) =>
+    api.get<{ success: boolean; data: ProjectStats }>(`/projects/${id}/stats`),
 
   create: (data: { name: string; description?: string }) =>
     api.post<{ success: boolean; data: Project }>('/projects', data),

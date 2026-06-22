@@ -12,6 +12,7 @@ router.use(authMiddleware);
 
 router.get('/', asyncHandler(projectController.listProjects));
 router.get('/:id', asyncHandler(projectController.getProject));
+router.get('/:id/stats', asyncHandler(projectController.getProjectStats));
 router.post('/', requireRole('super_admin', 'manager'), asyncHandler(projectController.createProject));
 router.put('/:id', requireRole('super_admin', 'manager'), asyncHandler(projectController.updateProject));
 router.delete('/:id', requireRole('super_admin', 'manager'), asyncHandler(projectController.deleteProject));

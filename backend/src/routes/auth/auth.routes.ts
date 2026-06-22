@@ -9,6 +9,7 @@ const router = Router();
 router.post('/register', asyncHandler(authController.register));
 router.post('/login', asyncHandler(authController.login));
 router.get('/me', authMiddleware, asyncHandler(authController.me));
+router.patch('/me/preferences', authMiddleware, asyncHandler(authController.updateNotificationPreference));
 router.get('/users', authMiddleware, requireRole('super_admin'), asyncHandler(authController.getUsers));
 
 export default router;

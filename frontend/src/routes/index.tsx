@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider } from '../context/AuthContext'
+import { ThemeProvider } from '../context/ThemeContext'
 import ProtectedRoute from './ProtectedRoute'
 import GuestRoute from './GuestRoute'
 import AppLayout from '../layouts/AppLayout'
@@ -24,8 +25,9 @@ import AdminProjectsPage from '../pages/admin/AdminProjectsPage'
 export default function AppRouter() {
   return (
     <BrowserRouter>
-      <AuthProvider>
-        <Routes>
+      <ThemeProvider>
+        <AuthProvider>
+          <Routes>
           {/* Guest only routes */}
           <Route element={<GuestRoute />}>
             <Route element={<AuthLayout />}>
@@ -63,6 +65,7 @@ export default function AppRouter() {
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </AuthProvider>
-    </BrowserRouter>
+    </ThemeProvider>
+  </BrowserRouter>
   )
 }

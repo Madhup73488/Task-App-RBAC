@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import ProjectCard from '../../components/ProjectCard'
 import PageHeader from '../../components/PageHeader'
+import EmptyState from '../../components/EmptyState'
 import { SkeletonGrid } from '../../components/Skeleton'
 
 export default function ProjectsPage() {
@@ -71,10 +72,13 @@ export default function ProjectsPage() {
         {loading ? (
           <SkeletonGrid count={6} />
         ) : projects.length === 0 ? (
-          <div className="text-center py-20 text-gray-400">
-            <p className="text-4xl mb-3">📂</p>
-            <p className="text-sm">No projects yet{canCreate ? ' — create the first one!' : ''}</p>
-          </div>
+          <EmptyState
+            title="No projects yet"
+            description="When a user has no projects, this page now shows a helpful empty state with guidance and a button to create one."
+            actionLabel={canCreate ? 'Create your first project' : undefined}
+            actionOnClick={canCreate ? () => setShowForm(true) : undefined}
+            footerText={canCreate ? undefined : 'Ask your manager or admin to add a project.'}
+          />
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {projects.map((p) => <ProjectCard key={p.id} project={p} />)}

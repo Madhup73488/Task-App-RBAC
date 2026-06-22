@@ -7,6 +7,7 @@ name
 email
 password_hash
 role
+notify_on_assign
 created_at
 
 ---

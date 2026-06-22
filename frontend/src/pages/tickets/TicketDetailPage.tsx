@@ -75,8 +75,9 @@ export default function TicketDetailPage() {
       showToast('Ticket updated successfully')
       const activitiesRes = await activityService.list(id)
       setActivities(activitiesRes.data.data)
-    } catch {
-      showToast('Failed to update ticket', 'error')
+    } catch (err: unknown) {
+      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message
+      showToast(msg || 'Failed to update ticket', 'error')
     }
   }
 
@@ -226,6 +227,14 @@ export default function TicketDetailPage() {
                     )}
                   </dd>
                 </div>
+                {ticket.due_date && (
+                  <div className="flex justify-between items-center">
+                    <dt className="text-gray-500">Due date</dt>
+                    <dd className={`text-xs font-semibold ${new Date(ticket.due_date) < new Date() ? 'text-red-600' : 'text-gray-700'}`}>
+                      {new Date(ticket.due_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                    </dd>
+                  </div>
+                )}
                 <div className="flex justify-between">
                   <dt className="text-gray-500">Created</dt>
                   <dd className="text-gray-700">

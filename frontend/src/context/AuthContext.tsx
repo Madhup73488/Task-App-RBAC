@@ -7,6 +7,8 @@ interface AuthContextValue {
   token: string | null
   isLoading: boolean
   login: (email: string, password: string) => Promise<void>
+  refreshUser: () => Promise<void>
+  updateNotificationPreference: (notifyOnAssign: boolean) => Promise<User>
   logout: () => void
 }
 
@@ -18,11 +20,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
-    const stored = localStorage.getItem('user')
-    if (stored) {
-      try { setUser(JSON.parse(stored)) } catch { /* ignore */ }
+    const syncUser = async () => {
+      const stored = localStorage.getItem('user')
+      if (stored) {
+        try { setUser(JSON.parse(stored)) } catch { /* ignore */ }
+      }
+
+      if (localStorage.getItem('token')) {
+        try {
+          const res = await authService.me()
+          const freshUser = res.data.data
+          localStorage.setItem('user', JSON.stringify(freshUser))
+          setUser(freshUser)
+          setToken(localStorage.getItem('token'))
+        } catch {
+          // The API interceptor handles invalid tokens by clearing auth state.
+        }
+      }
+
+      setIsLoading(false)
     }
-    setIsLoading(false)
+
+    void syncUser()
   }, [])
 
   const login = async (email: string, password: string) => {
@@ -34,6 +53,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(u)
   }
 
+  const refreshUser = async () => {
+    const res = await authService.me()
+    const freshUser = res.data.data
+    localStorage.setItem('user', JSON.stringify(freshUser))
+    setUser(freshUser)
+  }
+
+  const updateNotificationPreference = async (notifyOnAssign: boolean) => {
+    const res = await authService.updateNotificationPreference({ notify_on_assign: notifyOnAssign })
+    const updatedUser = res.data.data
+    localStorage.setItem('user', JSON.stringify(updatedUser))
+    setUser(updatedUser)
+    return updatedUser
+  }
+
   const logout = () => {
     localStorage.removeItem('token')
     localStorage.removeItem('user')
@@ -42,7 +76,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, token, isLoading, login, logout }}>
+    <AuthContext.Provider value={{ user, token, isLoading, login, refreshUser, updateNotificationPreference, logout }}>
       {children}
     </AuthContext.Provider>
   )

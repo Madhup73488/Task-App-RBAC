@@ -11,6 +11,7 @@ export interface Ticket {
   ticket_type_name?: TicketTypeName
   status: TicketStatus
   priority: TicketPriority
+  due_date?: string | null
   assigned_to: string | null
   assigned_to_name?: string | null
   created_by: string

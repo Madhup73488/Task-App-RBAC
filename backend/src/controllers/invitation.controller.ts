@@ -10,12 +10,12 @@ export async function createInvitation(req: AuthRequest, res: Response): Promise
     return;
   }
 
-  const invitation = await invitationService.createInvitation(
+  const { invitation, emailSent } = await invitationService.createInvitation(
     parsed.data,
     req.user!.userId,
     req.user!.role,
   );
-  res.status(201).json({ success: true, data: invitation });
+  res.status(201).json({ success: true, data: invitation, email_sent: emailSent });
 }
 
 export async function listInvitations(req: AuthRequest, res: Response): Promise<void> {

@@ -1,6 +1,7 @@
 import { NavLink, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { useAuth } from '../context/AuthContext'
+import { useTheme } from '../context/ThemeContext'
 import { projectService } from '../services/project.service'
 import { Project } from '../types'
 
@@ -11,6 +12,7 @@ const adminItems = [
 
 export default function Sidebar() {
   const { user, logout } = useAuth()
+  const { theme, toggleTheme } = useTheme()
   const navigate = useNavigate()
   const [projects, setProjects] = useState<Project[]>([])
   const [projectsOpen, setProjectsOpen] = useState(true)
@@ -106,7 +108,7 @@ export default function Sidebar() {
                     }`
                   }
                 >
-                  <span className="truncate">{p.name}</span>
+                  <span className="truncate" title={p.name}>{p.name}</span>
                 </NavLink>
               ))}
             </div>
@@ -139,22 +141,30 @@ export default function Sidebar() {
       </nav>
 
       {/* User info */}
-      <div className="border-t border-gray-200 p-4 shrink-0">
+      <div className="border-t border-gray-200 p-4 shrink-0 dark:border-slate-800">
         <div className="flex items-center gap-3 mb-3">
           <div className="w-8 h-8 rounded-full bg-primary-600 flex items-center justify-center text-white text-sm font-bold">
             {user?.name.charAt(0).toUpperCase()}
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-gray-900 truncate">{user?.name}</p>
-            <p className="text-xs text-gray-500 capitalize">{user?.role.replace('_', ' ')}</p>
+            <p className="text-sm font-medium text-gray-900 dark:text-slate-100 truncate">{user?.name}</p>
+            <p className="text-xs text-gray-500 dark:text-slate-400 capitalize">{user?.role.replace('_', ' ')}</p>
           </div>
         </div>
-        <button
-          onClick={handleLogout}
-          className="w-full text-left text-sm text-gray-500 hover:text-gray-900 px-2 py-1.5 rounded hover:bg-gray-100 transition-colors"
-        >
-          Sign out
-        </button>
+        <div className="space-y-2">
+          <button
+            onClick={toggleTheme}
+            className="w-full text-left text-sm text-gray-500 dark:text-slate-200 hover:text-gray-900 dark:hover:text-white px-2 py-1.5 rounded hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors"
+          >
+            {theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          </button>
+          <button
+            onClick={handleLogout}
+            className="w-full text-left text-sm text-gray-500 dark:text-slate-200 hover:text-gray-900 dark:hover:text-white px-2 py-1.5 rounded hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors"
+          >
+            Sign out
+          </button>
+        </div>
       </div>
     </aside>
   )

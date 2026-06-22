@@ -6,6 +6,7 @@ export interface User {
   email: string;
   password_hash: string;
   role: UserRole;
+  notify_on_assign: boolean;
   created_at: Date;
 }
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { projectService } from '../../services/project.service'
+import { projectService, ProjectStats } from '../../services/project.service'
 import { ticketService } from '../../services/ticket.service'
 import { Project, ProjectMember } from '../../types/project.types'
 import { Ticket } from '../../types/ticket.types'
@@ -15,6 +15,7 @@ import InviteModal from '../../components/InviteModal'
 import TicketForm from '../../components/TicketForm'
 import ConfirmModal from '../../components/ConfirmModal'
 import { CreateTicketPayload } from '../../services/ticket.service'
+import { setActiveProjectId } from '../../utils/storage'
 
 export default function ProjectDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -25,6 +26,7 @@ export default function ProjectDetailPage() {
   const [project, setProject] = useState<Project | null>(null)
   const [members, setMembers] = useState<ProjectMember[]>([])
   const [tickets, setTickets] = useState<Ticket[]>([])
+  const [stats, setStats] = useState<ProjectStats | null>(null)
   const [invitations, setInvitations] = useState<Invitation[]>([])
   const [loading, setLoading] = useState(true)
   const [showInvite, setShowInvite] = useState(false)
@@ -38,22 +40,24 @@ export default function ProjectDetailPage() {
   const load = async () => {
     if (!id) return
     try {
-      const requests: Promise<unknown>[] = [
+      const [projRes, membersRes, ticketsRes, statsRes, invRes] = await Promise.all([
         projectService.get(id),
         projectService.getMembers(id),
         ticketService.list(id),
-      ]
-      if (canManage) requests.push(projectService.getInvitations(id))
-
-      const [projRes, membersRes, ticketsRes, invRes] = await Promise.all(requests) as [
+        projectService.stats(id),
+        canManage ? projectService.getInvitations(id) : Promise.resolve(undefined),
+      ]) as [
         Awaited<ReturnType<typeof projectService.get>>,
         Awaited<ReturnType<typeof projectService.getMembers>>,
         Awaited<ReturnType<typeof ticketService.list>>,
+        Awaited<ReturnType<typeof projectService.stats>>,
         Awaited<ReturnType<typeof projectService.getInvitations>> | undefined,
       ]
+
       setProject(projRes.data.data)
       setMembers(membersRes.data.data)
       setTickets(ticketsRes.data.data)
+      setStats(statsRes.data.data)
       if (invRes) setInvitations(invRes.data.data.filter((i) => i.status === 'pending'))
     } finally {
       setLoading(false)
@@ -61,6 +65,12 @@ export default function ProjectDetailPage() {
   }
 
   useEffect(() => { load() }, [id])
+
+  useEffect(() => {
+    if (id) {
+      setActiveProjectId(id)
+    }
+  }, [id])
 
   const handleRemoveMember = async () => {
     if (!id || !removeMemberId) return
@@ -122,8 +132,8 @@ export default function ProjectDetailPage() {
               {project.name.charAt(0).toUpperCase()}
             </div>
             <div className="min-w-0">
-              <h1 className="text-base md:text-xl font-semibold text-gray-900 truncate">{project.name}</h1>
-              {project.description && <p className="text-xs md:text-sm text-gray-500 truncate">{project.description}</p>}
+              <h1 title={project.name} className="text-base md:text-xl font-semibold text-gray-900 truncate">{project.name}</h1>
+              {project.description && <p title={project.description} className="text-xs md:text-sm text-gray-500 truncate">{project.description}</p>}
             </div>
           </div>
           {canManage && (
@@ -165,6 +175,26 @@ export default function ProjectDetailPage() {
 
         {activeTab === 'tickets' && (
           <div className="space-y-4">
+            {stats && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div className="bg-white border border-gray-200 rounded-xl p-4">
+                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Total tickets</p>
+                  <p className="mt-3 text-3xl font-semibold text-gray-900">{stats.total_tickets}</p>
+                </div>
+                <div className="bg-white border border-gray-200 rounded-xl p-4">
+                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">To do</p>
+                  <p className="mt-3 text-3xl font-semibold text-gray-900">{stats.todo}</p>
+                </div>
+                <div className="bg-white border border-gray-200 rounded-xl p-4">
+                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">In progress</p>
+                  <p className="mt-3 text-3xl font-semibold text-gray-900">{stats.in_progress}</p>
+                </div>
+                <div className="bg-white border border-gray-200 rounded-xl p-4">
+                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Done</p>
+                  <p className="mt-3 text-3xl font-semibold text-gray-900">{stats.done}</p>
+                </div>
+              </div>
+            )}
             <div className="flex justify-between items-center">
               <h2 className="text-sm font-semibold text-gray-700">Tickets</h2>
               <button
