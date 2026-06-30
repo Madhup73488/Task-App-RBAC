@@ -8,6 +8,7 @@ export interface CreateTicketPayload {
   ticket_type_id: number
   status?: string
   priority?: string
+  due_date?: string | null
   assigned_to?: string | null
 }
 
@@ -17,6 +18,7 @@ export interface UpdateTicketPayload {
   ticket_type_id?: number
   status?: string
   priority?: string
+  due_date?: string | null
   assigned_to?: string | null
 }
 

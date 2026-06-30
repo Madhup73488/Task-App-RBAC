@@ -18,7 +18,7 @@ export default function ProjectCard({ project }: ProjectCardProps) {
           {initials}
         </div>
         <div className="min-w-0 flex-1">
-          <h3 className="font-semibold text-gray-900 truncate group-hover:text-primary-700 transition-colors">
+          <h3 title={project.name} className="font-semibold text-gray-900 truncate group-hover:text-primary-700 transition-colors">
             {project.name}
           </h3>
           <p className="text-xs text-gray-400 mt-0.5">Manager assigned</p>

@@ -8,12 +8,16 @@ import { Ticket } from '../types/ticket.types'
 import { StatusBadge, PriorityBadge } from '../components/Badge'
 import { SkeletonDashboard } from '../components/Skeleton'
 import PageHeader from '../components/PageHeader'
+import EmptyState from '../components/EmptyState'
+import { useToast } from '../context/ToastContext'
 
 export default function DashboardPage() {
-  const { user } = useAuth()
+  const { user, updateNotificationPreference } = useAuth()
+  const { showToast } = useToast()
   const [projects, setProjects] = useState<Project[]>([])
   const [tickets, setTickets] = useState<Ticket[]>([])
   const [loading, setLoading] = useState(true)
+  const [savingNotifications, setSavingNotifications] = useState(false)
 
   useEffect(() => {
     const load = async () => {
@@ -27,6 +31,25 @@ export default function DashboardPage() {
     }
     load()
   }, [])
+
+  const handleNotificationToggle = async () => {
+    if (!user) return
+
+    setSavingNotifications(true)
+    try {
+      const updated = await updateNotificationPreference(!user.notify_on_assign)
+      showToast(
+        updated.notify_on_assign
+          ? 'Assignment emails enabled.'
+          : 'Assignment emails disabled.',
+        'success',
+      )
+    } catch {
+      showToast('Could not update notification preference.', 'error')
+    } finally {
+      setSavingNotifications(false)
+    }
+  }
 
   if (loading) {
     return (
@@ -60,6 +83,27 @@ export default function DashboardPage() {
       </PageHeader>
 
       <div className="p-4 md:p-6 space-y-4 md:space-y-6">
+        <div className="bg-white rounded-xl border border-gray-200 p-4 md:p-5 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div>
+            <p className="text-sm font-semibold text-gray-900">Assignment notifications</p>
+            <p className="text-sm text-gray-500 mt-1">
+              Get email alerts when a ticket is assigned to you.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleNotificationToggle}
+            disabled={!user || savingNotifications}
+            className={`inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+              user?.notify_on_assign
+                ? 'bg-primary-600 text-white hover:bg-primary-700'
+                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+            } disabled:opacity-60 disabled:cursor-not-allowed`}
+          >
+            {savingNotifications ? 'Saving...' : user?.notify_on_assign ? 'Enabled' : 'Disabled'}
+          </button>
+        </div>
+
         {/* Stats */}
         <div className="grid grid-cols-3 gap-3 md:gap-4">
           {stats.map((s) => (
@@ -80,7 +124,14 @@ export default function DashboardPage() {
               </Link>
             </div>
             {projects.length === 0 ? (
-              <p className="px-5 py-8 text-sm text-gray-400 text-center">No projects yet</p>
+              <div className="px-5 py-8">
+                <EmptyState
+                  title="No projects yet"
+                  description="Start by creating a project from the projects page so you can begin tracking work."
+                  actionLabel="View projects"
+                  actionLink="/projects"
+                />
+              </div>
             ) : (
               <ul className="divide-y divide-gray-100">
                 {projects.slice(0, 5).map((p) => (
@@ -93,7 +144,7 @@ export default function DashboardPage() {
                         {p.name.charAt(0).toUpperCase()}
                       </div>
                       <div className="min-w-0">
-                        <p className="text-sm font-medium text-gray-900 truncate">{p.name}</p>
+                        <p title={p.name} className="text-sm font-medium text-gray-900 truncate">{p.name}</p>
                         <p className="text-xs text-gray-400 truncate">{p.description || 'No description'}</p>
                       </div>
                     </Link>

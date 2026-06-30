@@ -1,0 +1,11 @@
+{
+  "name": "task-app-rbac",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "powershell -NoProfile -Command \"Start-Process npm -ArgumentList 'run dev --prefix backend'; Start-Process npm -ArgumentList 'run dev --prefix frontend'\"",
+    "dev:backend": "npm run dev --prefix backend",
+    "dev:frontend": "npm run dev --prefix frontend"
+  },
+  "devDependencies": {}
+}

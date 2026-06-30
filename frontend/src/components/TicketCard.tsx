@@ -34,6 +34,17 @@ export default function TicketCard({ ticket }: TicketCardProps) {
       <div className="flex items-center gap-2 flex-wrap">
         <PriorityBadge priority={ticket.priority} />
         <StatusBadge status={ticket.status} />
+        {ticket.due_date && (
+          <span
+            className={`text-xs font-medium px-2 py-0.5 rounded-full ${
+              new Date(ticket.due_date) < new Date()
+                ? 'bg-red-100 text-red-700'
+                : 'bg-slate-100 text-slate-700'
+            }`}
+          >
+            Due {new Date(ticket.due_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+          </span>
+        )}
       </div>
     </Link>
   )

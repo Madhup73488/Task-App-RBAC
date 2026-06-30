@@ -13,7 +13,7 @@ export async function createInvitation(
   input: CreateInvitationInput,
   invitedBy: string,
   inviterRole: UserRole,
-): Promise<Invitation> {
+): Promise<{ invitation: Invitation; emailSent: boolean }> {
   if (inviterRole !== 'super_admin' && inviterRole !== 'manager') {
     throw new Error('Forbidden');
   }
@@ -36,15 +36,18 @@ export async function createInvitation(
     invitedBy,
   );
 
+  let emailSent = false;
   try {
     await sendInvitationEmail(input.email, token, project.name);
+    emailSent = true;
   } catch (err) {
     // Email failure should not block the invitation from being created,
     // but we surface the error clearly in logs.
-    console.error('\x1b[31m[EMAIL FAILED]\x1b[0m', (err as Error).message);
+    console.error('[EMAIL FAILED]', err instanceof Error ? err.message : err);
+    console.error(err);
   }
 
-  return invitation;
+  return { invitation, emailSent };
 }
 
 export async function acceptInvitation(token: string, userId: string): Promise<void> {

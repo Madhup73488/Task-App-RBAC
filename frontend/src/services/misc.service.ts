@@ -22,7 +22,7 @@ export const invitationService = {
     api.get<{ success: boolean; data: Invitation[] }>('/invitations'),
 
   create: (data: { email: string; project_id: string; role: string }) =>
-    api.post<{ success: boolean; data: Invitation }>('/invitations', data),
+    api.post<{ success: boolean; data: Invitation; email_sent: boolean }>('/invitations', data),
 
   validate: (token: string) =>
     api.get<{ success: boolean; data: { email: string; project_name: string; role: string } }>(

@@ -28,6 +28,7 @@ export default function TicketForm({ ticket, projectId, members = [], onSubmit, 
     ticket_type_id: ticket?.ticket_type_id ?? 2,
     status: ticket?.status ?? 'todo',
     priority: ticket?.priority ?? 'medium',
+    due_date: ticket?.due_date ? ticket.due_date.slice(0, 10) : '',
     assigned_to: ticket?.assigned_to ?? '',
   })
   const [loading, setLoading] = useState(false)
@@ -41,6 +42,7 @@ export default function TicketForm({ ticket, projectId, members = [], onSubmit, 
         ticket_type_id: ticket.ticket_type_id,
         status: ticket.status,
         priority: ticket.priority,
+        due_date: ticket.due_date ? ticket.due_date.slice(0, 10) : '',
         assigned_to: ticket.assigned_to ?? '',
       })
     }
@@ -63,6 +65,7 @@ export default function TicketForm({ ticket, projectId, members = [], onSubmit, 
       const payload = {
         ...form,
         title: trimmedTitle,
+        due_date: form.due_date || null,
         assigned_to: form.assigned_to || null,
         ...(projectId ? { project_id: projectId } : {}),
       }
@@ -145,18 +148,28 @@ export default function TicketForm({ ticket, projectId, members = [], onSubmit, 
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Assignee</label>
-          <select
-            value={form.assigned_to}
-            onChange={(e) => set('assigned_to', e.target.value)}
+          <label className="block text-sm font-medium text-gray-700 mb-1">Due date</label>
+          <input
+            type="date"
+            value={form.due_date}
+            onChange={(e) => set('due_date', e.target.value)}
             className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500"
-          >
-            <option value="">Unassigned</option>
-            {members.map((m) => (
-              <option key={m.user_id} value={m.user_id}>{m.name}</option>
-            ))}
-          </select>
+          />
         </div>
+      </div>
+
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-1">Assignee</label>
+        <select
+          value={form.assigned_to}
+          onChange={(e) => set('assigned_to', e.target.value)}
+          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500"
+        >
+          <option value="">Unassigned</option>
+          {members.map((m) => (
+            <option key={m.user_id} value={m.user_id}>{m.name}</option>
+          ))}
+        </select>
       </div>
 
       <div className="flex gap-3 pt-2">

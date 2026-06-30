@@ -7,6 +7,15 @@ export interface Project {
   created_at: Date;
 }
 
+export interface ProjectStats {
+  project_id: string;
+  total_tickets: number;
+  todo: number;
+  in_progress: number;
+  in_review: number;
+  done: number;
+}
+
 export interface ProjectMember {
   id: string;
   project_id: string;

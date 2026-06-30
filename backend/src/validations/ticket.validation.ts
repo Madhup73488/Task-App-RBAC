@@ -7,6 +7,7 @@ export const createTicketSchema = z.object({
   ticket_type_id: z.number().int().min(1),
   status: z.enum(['todo', 'in_progress', 'in_review', 'done']).optional().default('todo'),
   priority: z.enum(['low', 'medium', 'high', 'critical']).optional().default('medium'),
+  due_date: z.string().optional().nullable(),
   assigned_to: z.string().uuid().optional().nullable(),
 });
 
@@ -16,6 +17,7 @@ export const updateTicketSchema = z.object({
   ticket_type_id: z.number().int().min(1).optional(),
   status: z.enum(['todo', 'in_progress', 'in_review', 'done']).optional(),
   priority: z.enum(['low', 'medium', 'high', 'critical']).optional(),
+  due_date: z.string().optional().nullable(),
   assigned_to: z.string().uuid().optional().nullable(),
 });
 

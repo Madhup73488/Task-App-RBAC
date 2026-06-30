@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ticketService } from '../../services/ticket.service'
+import { projectService } from '../../services/project.service'
 import { Ticket, TicketStatus, TicketPriority } from '../../types/ticket.types'
+import { Project } from '../../types/project.types'
 import PageHeader from '../../components/PageHeader'
 import { SkeletonBoard, SkeletonGrid } from '../../components/Skeleton'
 import { StatusBadge, PriorityBadge } from '../../components/Badge'
@@ -11,6 +13,14 @@ const COLUMNS: { status: TicketStatus; label: string; headerColor: string; dotCo
   { status: 'in_progress', label: 'In Progress', headerColor: 'bg-blue-100 text-blue-700', dotColor: 'bg-blue-500' },
   { status: 'in_review', label: 'In Review', headerColor: 'bg-yellow-100 text-yellow-700', dotColor: 'bg-yellow-500' },
   { status: 'done', label: 'Done', headerColor: 'bg-green-100 text-green-700', dotColor: 'bg-green-500' },
+]
+
+const STATUSES: Array<{ value: TicketStatus | ''; label: string }> = [
+  { value: '', label: 'All statuses' },
+  { value: 'todo', label: 'To Do' },
+  { value: 'in_progress', label: 'In Progress' },
+  { value: 'in_review', label: 'In Review' },
+  { value: 'done', label: 'Done' },
 ]
 
 const PRIORITIES: Array<{ value: TicketPriority | ''; label: string }> = [
@@ -29,18 +39,41 @@ const typeColor: Record<string, string> = {
 
 export default function MyTicketsPage() {
   const [tickets, setTickets] = useState<Ticket[]>([])
+  const [projects, setProjects] = useState<Project[]>([])
   const [loading, setLoading] = useState(true)
+  const [statusFilter, setStatusFilter] = useState<TicketStatus | ''>('')
+  const [assigneeFilter, setAssigneeFilter] = useState<string>('')
   const [priorityFilter, setPriorityFilter] = useState<TicketPriority | ''>('')
   const [view, setView] = useState<'board' | 'list'>('board')
 
   useEffect(() => {
-    ticketService.list().then((res) => {
-      setTickets(res.data.data)
-    }).finally(() => setLoading(false))
+    Promise.all([ticketService.list(), projectService.list()])
+      .then(([ticketRes, projectRes]) => {
+        setTickets(ticketRes.data.data)
+        setProjects(projectRes.data.data)
+      })
+      .finally(() => setLoading(false))
   }, [])
 
+  const assigneeOptions = Array.from(
+    new Map(
+      tickets
+        .map((t) => t.assigned_to_name ?? 'Unassigned')
+        .filter((name) => name !== null)
+        .map((name) => [name, name]),
+    ).values(),
+  )
+
   const filtered = tickets.filter((t) => {
+    if (statusFilter && t.status !== statusFilter) return false
     if (priorityFilter && t.priority !== priorityFilter) return false
+    if (assigneeFilter) {
+      if (assigneeFilter === 'Unassigned') {
+        if (t.assigned_to_name) return false
+      } else if (t.assigned_to_name !== assigneeFilter) {
+        return false
+      }
+    }
     return true
   })
 
@@ -54,7 +87,41 @@ export default function MyTicketsPage() {
               {filtered.length} ticket{filtered.length !== 1 ? 's' : ''}
             </p>
           </div>
-          <div className="flex gap-2 items-center shrink-0">
+          <div className="flex flex-wrap gap-2 items-center shrink-0">
+            {projects.length === 1 ? (
+              <Link
+                to={`/projects/${projects[0].id}`}
+                className="px-3 py-1.5 bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium rounded-lg"
+              >
+                + Create ticket
+              </Link>
+            ) : (
+              <Link
+                to="/projects"
+                className="px-3 py-1.5 bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium rounded-lg"
+              >
+                + Create ticket
+              </Link>
+            )}
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value as TicketStatus | '')}
+              className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500"
+            >
+              {STATUSES.map((status) => (
+                <option key={status.value} value={status.value}>{status.label}</option>
+              ))}
+            </select>
+            <select
+              value={assigneeFilter}
+              onChange={(e) => setAssigneeFilter(e.target.value)}
+              className="px-3 py-1.5 border border-gray-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500"
+            >
+              <option value="">All assignees</option>
+              {assigneeOptions.map((name) => (
+                <option key={name} value={name}>{name}</option>
+              ))}
+            </select>
             <select
               value={priorityFilter}
               onChange={(e) => setPriorityFilter(e.target.value as TicketPriority | '')}
@@ -94,6 +161,12 @@ export default function MyTicketsPage() {
               </button>
             </div>
           </div>
+          <Link
+            to="/projects"
+            className="px-3 py-1.5 bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium rounded-lg"
+          >
+            + Create ticket
+          </Link>
         </div>
       </PageHeader>
 

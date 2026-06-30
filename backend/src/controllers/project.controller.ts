@@ -44,3 +44,8 @@ export async function deleteProject(req: AuthRequest, res: Response): Promise<vo
   await projectService.deleteProject(req.params.id as string, req.user!.userId, req.user!.role);
   res.status(200).json({ success: true, message: 'Project deleted successfully' });
 }
+
+export async function getProjectStats(req: AuthRequest, res: Response): Promise<void> {
+  const stats = await projectService.getProjectStats(req.params.id as string);
+  res.status(200).json({ success: true, data: stats });
+}

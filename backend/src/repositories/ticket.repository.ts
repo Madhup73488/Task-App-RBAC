@@ -15,6 +15,33 @@ export async function getTicketsByProject(projectId: string): Promise<Ticket[]> 
   return result.rows;
 }
 
+export async function getTicketCountsByProject(projectId: string): Promise<{
+  total_tickets: number;
+  todo: number;
+  in_progress: number;
+  in_review: number;
+  done: number;
+}> {
+  const result = await pool.query<{
+    total_tickets: number;
+    todo: number;
+    in_progress: number;
+    in_review: number;
+    done: number;
+  }>(
+    `SELECT
+       COUNT(*) AS total_tickets,
+       COUNT(*) FILTER (WHERE status = 'todo') AS todo,
+       COUNT(*) FILTER (WHERE status = 'in_progress') AS in_progress,
+       COUNT(*) FILTER (WHERE status = 'in_review') AS in_review,
+       COUNT(*) FILTER (WHERE status = 'done') AS done
+     FROM tickets
+     WHERE project_id = $1`,
+    [projectId],
+  );
+  return result.rows[0];
+}
+
 export async function getTicketsByAssignee(userId: string): Promise<Ticket[]> {
   const result = await pool.query<Ticket>(
     `SELECT t.*, tt.name as ticket_type_name,
@@ -63,12 +90,13 @@ export async function createTicket(data: {
   ticketTypeId: number;
   status: TicketStatus;
   priority: TicketPriority;
+  due_date: string | null;
   assignedTo: string | null;
   createdBy: string;
 }): Promise<Ticket> {
   const result = await pool.query<Ticket>(
-    `INSERT INTO tickets (project_id, title, description, ticket_type_id, status, priority, assigned_to, created_by)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+    `INSERT INTO tickets (project_id, title, description, ticket_type_id, status, priority, due_date, assigned_to, created_by)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
      RETURNING *`,
     [
       data.projectId,
@@ -77,6 +105,7 @@ export async function createTicket(data: {
       data.ticketTypeId,
       data.status,
       data.priority,
+      data.due_date,
       data.assignedTo,
       data.createdBy,
     ],
@@ -91,6 +120,7 @@ export async function updateTicket(
     description: string | null;
     status: TicketStatus;
     priority: TicketPriority;
+    due_date: string | null;
     assigned_to: string | null;
     ticket_type_id: number;
   }>,

@@ -99,7 +99,8 @@ export default function AdminProjectsPage() {
                           </div>
                           <Link
                             to={`/projects/${p.id}`}
-                            className="font-medium text-gray-900 hover:text-primary-700 transition-colors"
+                            title={p.name}
+                            className="font-medium text-gray-900 hover:text-primary-700 transition-colors truncate block max-w-full"
                           >
                             {p.name}
                           </Link>

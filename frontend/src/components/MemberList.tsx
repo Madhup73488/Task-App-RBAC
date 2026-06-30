@@ -12,9 +12,11 @@ export default function MemberList({ members, canRemove, onRemove }: MemberListP
     return <p className="text-sm text-gray-400 py-4 text-center">No members yet</p>
   }
 
+  const sortedMembers = [...members].sort((a, b) => a.name.localeCompare(b.name))
+
   return (
     <ul className="divide-y divide-gray-100">
-      {members.map((m) => (
+      {sortedMembers.map((m) => (
         <li key={m.user_id} className="flex items-center justify-between py-3">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-full bg-primary-100 text-primary-700 flex items-center justify-center text-sm font-semibold shrink-0">

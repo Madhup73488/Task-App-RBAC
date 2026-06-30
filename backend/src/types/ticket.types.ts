@@ -15,6 +15,7 @@ export interface Ticket {
   ticket_type_id: number;
   status: TicketStatus;
   priority: TicketPriority;
+  due_date: string | null;
   assigned_to: string | null;
   created_by: string;
   created_at: Date;

@@ -1,4 +1,5 @@
 import * as projectRepo from '../repositories/project.repository';
+import * as ticketRepo from '../repositories/ticket.repository';
 import { Project, UserRole } from '../types';
 import { CreateProjectInput, UpdateProjectInput } from '../validations/project.validation';
 
@@ -60,4 +61,12 @@ export async function deleteProject(
   }
 
   await projectRepo.deleteProject(id);
+}
+
+export async function getProjectStats(projectId: string) {
+  const stats = await ticketRepo.getTicketCountsByProject(projectId);
+  return {
+    project_id: projectId,
+    ...stats,
+  };
 }
